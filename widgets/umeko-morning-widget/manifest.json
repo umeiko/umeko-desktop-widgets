@@ -1,0 +1,17 @@
+{
+  "kind": "umeko-plugin",
+  "apiVersion": 1,
+  "id": "umeko-morning-widget",
+  "name": "Umeko Morning",
+  "summary": "本地早报与每日牌笺",
+  "version": "0.1.0",
+  "lifecycle": "application",
+  "entrypoint": "scripts/plugin.py:create_plugin",
+  "page": "qml/Main.qml",
+  "icon": "clock",
+  "permissions": [],
+  "agent": {
+    "document": "AGENT.md",
+    "methods": {}
+  }
+}
