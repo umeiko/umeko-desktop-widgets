@@ -156,6 +156,8 @@ def check(root, archive, *, active_uninstall=False, kill_worker=False, retry_cle
                 assert identifier in saved['installed'] and identifier in saved['uninstallPending']
                 assert not mgr.enabled(identifier) and install.exists()
                 mgr.close()
+                # Qt can deliver finished after close() returns; model a completed shutdown.
+                wait(lambda: bool(finished), 'old worker did not exit before restart')
                 mgr=DesktopPlugins(host)
                 assert identifier in mgr.entries and not mgr.enabled(identifier)
                 assert not mgr.openPage(identifier) and not mgr.call_for(identifier,'reader.open','{}')
@@ -168,7 +170,9 @@ def check(root, archive, *, active_uninstall=False, kill_worker=False, retry_cle
             assert not mgr.call_for(identifier,'reader.open','{}')
             assert not mgr.uninstall(identifier), 'duplicate request should not start another deletion'
             wait(lambda: not mgr.busy, 'asynchronous uninstall did not complete')
-            assert finished and identifier not in mgr.entries and not install.exists(), mgr.status
+            assert finished, 'original Widget worker did not exit'
+            assert identifier not in mgr.entries, 'uninstall kept the Widget registered'
+            assert not install.exists(), 'uninstall kept the Widget install directory'
             saved=json.loads(mgr.registry.read_text(encoding='utf-8'))
             assert identifier not in saved['installed'] and identifier not in saved.get('uninstallPending',[])
             assert (state/'editions'/f'{now.date()}.json').exists(), 'uninstall should retain edition state'
